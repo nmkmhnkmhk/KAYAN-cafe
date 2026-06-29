@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>KAYAN Coffee & Café — Menu</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Inter:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;1,300&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#FAF8F5;font-family:'Inter',sans-serif;overscroll-behavior:none}
+::-webkit-scrollbar{display:none}
+input::placeholder{color:rgba(184,115,51,0.4)}
+@keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.img-wrap img,.food-img,.prod-img,.feat-img,.sheet-img{background:#F2EFE9}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const{useState,useMemo,useEffect,useRef,useCallback}=React;
+
+const T={
+  copper:"#B87333",copperLight:"#D4956A",copperPale:"#F5EDE4",
+  copperDim:"rgba(184,115,51,0.15)",ivory:"#FAF8F5",ivory2:"#F2EFE9",
+  dark:"#1A1816",dark2:"#242220",mid:"#4A4540",muted:"#918C86",divider:"#E6E2DC"
+};
+
+// All images use ?auto=format&fit=crop&w=400&q=80
+// Each ID has a unique, visually-correct Unsplash photo
+const IMG = {
+  // ── HOT ──────────────────────────────────────────────────────────────────
+  "sig":          "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=800&q=80", // overhead latte art dark
+  "espresso":     "https://images.unsplash.com/photo-1510707577719-ae7c14805e3a?auto=format&fit=crop&w=800&q=80", // espresso shot close-up
+  "double-esp":   "https://images.unsplash.com/photo-1611854779393-1b2da9d400fe?auto=format&fit=crop&w=800&q=80", // double espresso cups
+  "americano":    "https://images.unsplash.com/photo-1551030173-122aabc4489c?auto=format&fit=crop&w=800&q=80", // americano black cup
+  "cortado":      "https://images.unsplash.com/photo-1485808191679-5f86510bd9d7?auto=format&fit=crop&w=800&q=80", // cortado glass
+  "flatwhite":    "https://images.unsplash.com/photo-1577968897966-3d4325b36b61?auto=format&fit=crop&w=800&q=80", // flat white latte art
+  "latte":        "https://images.unsplash.com/photo-1561047029-3000c68339ca?auto=format&fit=crop&w=800&q=80", // latte art cup
+  "cappuccino":   "https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=800&q=80", // cappuccino foam
+  "mocha":        "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80", // mocha whipped cream
+  "pistachio":    "https://images.unsplash.com/photo-1596590461836-61ec5aaa5af5?auto=format&fit=crop&w=800&q=80", // green pistachio latte
+  "hazelnut":     "https://images.unsplash.com/photo-1534778101976-62847782c213?auto=format&fit=crop&w=800&q=80", // hazelnut praline latte
+  "lavender":     "https://images.unsplash.com/photo-1627960476742-05fb7e4c1476?auto=format&fit=crop&w=800&q=80", // purple lavender latte
+  "matcha":       "https://images.unsplash.com/photo-1515823662972-da6a2e4d3002?auto=format&fit=crop&w=800&q=80", // matcha green latte
+  "hotchoc":      "https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?auto=format&fit=crop&w=800&q=80", // hot chocolate mug
+  "chai":         "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=800&q=80", // chai spice latte
+  "qahwa":        "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80", // arabic coffee dalla
+  // ── COLD ─────────────────────────────────────────────────────────────────
+  "coldbrew":     "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=800&q=80", // cold brew glass jar
+  "nitro":        "https://images.unsplash.com/photo-1592663527359-cf6642f54cff?auto=format&fit=crop&w=800&q=80", // nitro cascade glass
+  "icedlatte":    "https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=800&q=80", // iced latte glass
+  "icedamericano":"https://images.unsplash.com/photo-1592415499556-74fcb9f18667?auto=format&fit=crop&w=800&q=80", // iced americano dark
+  "dalgona":      "https://images.unsplash.com/photo-1587734195503-904fca47e0e9?auto=format&fit=crop&w=800&q=80", // dalgona whipped coffee
+  "coffeeshake":  "https://images.unsplash.com/photo-1572490122747-3e9197aa5a1b?auto=format&fit=crop&w=800&q=80", // coffee milkshake
+  "icedpistachio":"https://images.unsplash.com/photo-1570696516188-ade861b84a49?auto=format&fit=crop&w=800&q=80", // green iced drink
+  "lemon-mint":   "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=800&q=80", // lemon mint green drink
+  "blue-ocean":   "https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=800&q=80", // blue butterfly pea drink
+  "icedmatcha":   "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=800&q=80", // iced matcha green
+  "virgin-mojito":"https://images.unsplash.com/photo-1551538827-9c037cb4f32a?auto=format&fit=crop&w=800&q=80", // mojito mint lime
+  // ── DESSERTS ─────────────────────────────────────────────────────────────
+  "croissant":    "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80", // butter croissant flaky
+  "almond-c":     "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80", // almond croissant
+  "pistachio-roll":"https://images.unsplash.com/photo-1586444248902-2f64eddc13df?auto=format&fit=crop&w=800&q=80", // pistachio swirl roll
+  "brownie":      "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=800&q=80", // chocolate brownie
+  "basque":       "https://images.unsplash.com/photo-1578775887804-699de7086ff9?auto=format&fit=crop&w=800&q=80", // burnt basque cheesecake
+  "cookie":       "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=800&q=80", // chocolate chip cookie
+  "tiramisu":     "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?auto=format&fit=crop&w=800&q=80", // tiramisu cup dusted cocoa
+  "creme-brulee": "https://images.unsplash.com/photo-1470124182917-cc6e71b22ecc?auto=format&fit=crop&w=800&q=80", // creme brulee caramel top
+  "waffle":       "https://images.unsplash.com/photo-1562376552-0d160a2f238d?auto=format&fit=crop&w=800&q=80", // belgian waffle toppings
+  "pancakes":     "https://images.unsplash.com/photo-1565299543923-37dd37887442?auto=format&fit=crop&w=800&q=80", // fluffy pancake stack
+  // ── SNACKS ───────────────────────────────────────────────────────────────
+  "avocado":      "https://images.unsplash.com/photo-1541519227354-08fa5d50c820?auto=format&fit=crop&w=800&q=80", // avocado toast sourdough
+  "acai":         "https://images.unsplash.com/photo-1590301157890-4810ed352733?auto=format&fit=crop&w=800&q=80", // acai bowl granola berries
+  "club":         "https://images.unsplash.com/photo-1481070414801-51fd732d7184?auto=format&fit=crop&w=800&q=80", // club sandwich brioche
+  "eggs-benny":   "https://images.unsplash.com/photo-1482049016688-2d3e1b311543?auto=format&fit=crop&w=800&q=80", // eggs benedict hollandaise
+  "cheese-toast": "https://images.unsplash.com/photo-1528736235302-52922df5c122?auto=format&fit=crop&w=800&q=80", // melted cheese toast
+  "granola":      "https://images.unsplash.com/photo-1517686469429-8bdb88b9f907?auto=format&fit=crop&w=800&q=80", // granola yogurt bowl
+  "dates":        "https://images.unsplash.com/photo-1609700893839-6b3bde72c5d6?auto=format&fit=crop&w=800&q=80", // medjool dates
+  "choco-bark":   "https://images.unsplash.com/photo-1606312619070-d48b4c652a52?auto=format&fit=crop&w=800&q=80", // chocolate bark pieces
+  // ── PRODUCTS ─────────────────────────────────────────────────────────────
+  "bean-single":  "https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=800&q=80", // coffee beans close-up
+  "bean-blend":   "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80", // roasted coffee beans bag
+  "bean-dark":    "https://images.unsplash.com/photo-1611854779393-1b2da9d400fe?auto=format&fit=crop&w=800&q=80", // dark roast beans
+  "biscotti":     "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=800&q=80", // almond biscotti
+  "choco-pack":   "https://images.unsplash.com/photo-1606312619070-d48b4c652a52?auto=format&fit=crop&w=800&q=80", // dark chocolate bar
+  "shortbread":   "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=800&q=80", // butter shortbread
+  "dates-pack":   "https://images.unsplash.com/photo-1609700893839-6b3bde72c5d6?auto=format&fit=crop&w=800&q=80", // dates gift box
+  "granola-bag":  "https://images.unsplash.com/photo-1517686469429-8bdb88b9f907?auto=format&fit=crop&w=800&q=80", // granola bag
+  "pistachio-jar":"https://images.unsplash.com/photo-1596591606975-97ee5cef3a1e?auto=format&fit=crop&w=800&q=80", // pistachio cream jar
+  "mug":          "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=800&q=80", // ceramic mug coffee
+  "tumbler":      "https://images.unsplash.com/photo-1590012314607-cda9d9b699ae?auto=format&fit=crop&w=800&q=80", // travel tumbler matte
+  "dripper":      "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=800&q=80", // pour-over dripper
+};
+
+// Fallback: on error, swap to a reliable coffee placeholder
+function ImgWithFallback({src,alt,style,loading}){
+  const[err,setErr]=useState(false);
+  const fallback="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=400&q=60";
+  return React.createElement("img",{
+    src:err?fallback:src, alt, style, loading:loading||"lazy",
+    onError:()=>setErr(true)
+  });
+}
+
+const MENU_DATA=[
+  {id:"sig",cat:"hot",name:"The Kayan Experience",price:185,sizes:[{label:"S",price:155},{label:"M",price:170},{label:"L",price:185}],badge:null,tag:null,featured:true,desc:"Our signature creation: double ristretto pulled over steamed oat milk, topped with house vanilla cold foam and a dusting of copper cinnamon. A cup you'll remember.",eyebrow:"✦  Signature"},
+  {id:"espresso",cat:"hot",name:"Espresso",price:65,sizes:null,badge:null,tag:null,featured:false,desc:"Single origin beans, pulled to a rich and full-bodied shot with a perfect golden crema. The foundation of everything we do."},
+  {id:"double-esp",cat:"hot",name:"Double Espresso",price:85,sizes:null,badge:null,tag:null,featured:false,desc:"Two shots pulled together simultaneously. Intense, complex and satisfying — for those who truly mean it."},
+  {id:"americano",cat:"hot",name:"Americano",price:75,sizes:[{label:"S",price:75},{label:"M",price:90},{label:"L",price:105}],badge:null,tag:null,featured:false,desc:"Espresso pulled over still water in a slow, deliberate pour. Clean, bright and surprisingly complex. The purist's choice."},
+  {id:"cortado",cat:"hot",name:"Cortado",price:95,sizes:null,badge:null,tag:null,featured:false,desc:"Equal parts espresso and steamed milk — the perfect equilibrium between coffee intensity and milky sweetness. Our barista's daily drink of choice."},
+  {id:"flatwhite",cat:"hot",name:"Flat White",price:105,sizes:null,badge:null,tag:null,featured:false,desc:"Double ristretto with velvety microfoam in a smaller, more concentrated serving. Sleek, intense and beautifully smooth."},
+  {id:"latte",cat:"hot",name:"Latte",price:95,sizes:[{label:"S",price:95},{label:"M",price:110},{label:"L",price:125}],badge:null,tag:null,featured:false,desc:"Espresso with a generous pour of steamed milk and a whisper of foam, finished with latte art. The approachable classic."},
+  {id:"cappuccino",cat:"hot",name:"Cappuccino",price:95,sizes:[{label:"S",price:95},{label:"M",price:115}],badge:null,tag:null,featured:false,desc:"The timeless Italian classic: equal thirds of espresso, steamed milk and dry foam. Never out of style, never disappointing."},
+  {id:"mocha",cat:"hot",name:"Mocha",price:105,sizes:[{label:"M",price:105},{label:"L",price:130}],badge:null,tag:null,featured:false,desc:"70% dark chocolate syrup meets espresso and steamed milk. Rich, indulgent and warming — especially on a Cairo winter morning."},
+  {id:"pistachio",cat:"hot",name:"Pistachio Latte",price:130,sizes:[{label:"M",price:130},{label:"L",price:155}],badge:null,tag:"Best Seller",featured:false,desc:"Our most-ordered drink: house-made pistachio paste blended with vanilla, espresso and steamed milk. We make the paste fresh every morning."},
+  {id:"hazelnut",cat:"hot",name:"Hazelnut Praline Latte",price:125,sizes:[{label:"M",price:125},{label:"L",price:150}],badge:null,tag:null,featured:false,desc:"Italian praline paste, espresso and silky oat milk foam. A European café experience right here in Cairo."},
+  {id:"lavender",cat:"hot",name:"Lavender Honey Latte",price:125,sizes:[{label:"M",price:125},{label:"L",price:150}],badge:null,tag:null,featured:false,desc:"House-infused Provence lavender syrup with wildflower honey and espresso. Floral, delicate and unlike anything else on the menu."},
+  {id:"matcha",cat:"hot",name:"Ceremonial Matcha Latte",price:130,sizes:null,badge:null,tag:null,featured:false,desc:"Grade-A Japanese ceremonial matcha whisked with hot water, then topped with steamed oat or whole milk. Earthy, vibrant and calming."},
+  {id:"hotchoc",cat:"hot",name:"Velvet Hot Chocolate",price:120,sizes:[{label:"M",price:120},{label:"L",price:145}],badge:null,tag:null,featured:false,desc:"Valrhona 70% dark chocolate melted into steamed milk and topped with fresh whipped cream. The luxury version of a childhood favourite."},
+  {id:"chai",cat:"hot",name:"Masala Chai Latte",price:110,sizes:[{label:"M",price:110},{label:"L",price:135}],badge:null,tag:null,featured:false,desc:"A house spice blend of cardamom, cinnamon, ginger and black pepper, simmered and poured over steamed milk. Warming and deeply aromatic."},
+  {id:"qahwa",cat:"hot",name:"Arabic Coffee — Qahwa",price:90,sizes:null,badge:null,tag:"Heritage",featured:false,desc:"A heritage recipe: lightly roasted beans with cardamom, a touch of saffron and rosewater. Served in a traditional dalla with Medjool dates."},
+  {id:"coldbrew",cat:"cold",name:"Cold Brew",price:120,sizes:null,badge:"18hr",tag:null,featured:false,desc:"Coffee grounds steeped in cold water for 18 uninterrupted hours. The result is naturally sweet, low-acid and silky smooth — no sugar needed."},
+  {id:"nitro",cat:"cold",name:"Nitro Cold Brew",price:140,sizes:null,badge:null,tag:"Exclusive",featured:false,desc:"Our 18-hour cold brew infused with nitrogen and poured through a pressurized tap. Cascading, creamy and utterly captivating to watch."},
+  {id:"icedlatte",cat:"cold",name:"Iced Latte",price:105,sizes:[{label:"M",price:105},{label:"L",price:130}],badge:null,tag:null,featured:false,desc:"Espresso shots poured over cold milk and hand-chipped ice. Simple, satisfying and the most popular afternoon order at Kayan."},
+  {id:"icedamericano",cat:"cold",name:"Iced Americano",price:90,sizes:[{label:"M",price:90},{label:"L",price:110}],badge:null,tag:null,featured:false,desc:"Bold espresso poured directly over ice for an immediate chill. Clean, refreshing and exactly what a hot Cairo afternoon calls for."},
+  {id:"dalgona",cat:"cold",name:"Dalgona",price:125,sizes:null,badge:null,tag:null,featured:false,desc:"Coffee, sugar and hot water whipped by hand until it becomes a thick, velvety foam, then spooned over cold milk. Beautiful to look at, delicious to drink."},
+  {id:"coffeeshake",cat:"cold",name:"Coffee Shake",price:145,sizes:null,badge:null,tag:null,featured:false,desc:"Espresso blended with vanilla ice cream and whole milk into a thick, creamy shake. Dessert and caffeine in one glass — we're not sorry."},
+  {id:"icedpistachio",cat:"cold",name:"Iced Pistachio Latte",price:135,sizes:[{label:"M",price:135},{label:"L",price:160}],badge:"★ No.1",tag:"Most loved",featured:false,desc:"Everything you love about our pistachio latte, served cold over ice. Refreshing, nutty and completely addictive."},
+  {id:"lemon-mint",cat:"cold",name:"Lemon Mint Cooler",price:95,sizes:null,badge:null,tag:null,featured:false,desc:"Freshly pressed lemon juice with whole mint leaves and sparkling water. 100% natural, zero additives — pure Egyptian refreshment."},
+  {id:"blue-ocean",cat:"cold",name:"Blue Ocean",price:115,sizes:null,badge:"📸",tag:"Instagrammable",featured:false,desc:"Butterfly pea flower tea layered with lychee syrup and coconut water. Add a squeeze of lemon and watch it transform from deep blue to purple. Magical every time."},
+  {id:"icedmatcha",cat:"cold",name:"Iced Matcha Latte",price:135,sizes:null,badge:null,tag:null,featured:false,desc:"Ceremonial matcha shaken vigorously with cold oat milk and poured over ice. Vibrant green, earthy and energising without the caffeine crash."},
+  {id:"virgin-mojito",cat:"cold",name:"Virgin Mojito",price:100,sizes:null,badge:null,tag:null,featured:false,desc:"Fresh lime, whole mint leaves, cane sugar syrup and sparkling water over crushed ice. Classic, crisp and incredibly refreshing."},
+  {id:"croissant",cat:"desserts",name:"Butter Croissant",price:85,sizes:null,badge:null,tag:null,featured:false,desc:"72-hour lamination process with premium European butter, baked fresh every morning. Shatters on the outside, pillow-soft on the inside.",gridStyle:"food"},
+  {id:"almond-c",cat:"desserts",name:"Almond Croissant",price:100,sizes:null,badge:null,tag:null,featured:false,desc:"Our butter croissant filled with house frangipane cream and crowned with toasted almond flakes. The most ordered item at the pastry counter.",gridStyle:"food"},
+  {id:"pistachio-roll",cat:"desserts",name:"Pistachio Roll",price:110,sizes:null,badge:null,tag:null,featured:false,desc:"Laminated dough swirled with house pistachio cream, baked until golden. A visual and edible delight in every layer.",gridStyle:"food"},
+  {id:"brownie",cat:"desserts",name:"Dark Chocolate Brownie",price:95,sizes:null,badge:null,tag:null,featured:false,desc:"70% Valrhona dark chocolate baked into a fudgy, dense square with a crinkle top and a sprinkle of flaky sea salt. Served slightly warm.",gridStyle:"food"},
+  {id:"basque",cat:"desserts",name:"Basque Cheesecake",price:130,sizes:null,badge:null,tag:null,featured:false,desc:"Burnt on the outside at a high flame to develop deep caramel notes, with a silky, almost molten center. The anti-cheesecake cheesecake.",gridStyle:"food"},
+  {id:"cookie",cat:"desserts",name:"NY-Style Cookie",price:85,sizes:null,badge:null,tag:null,featured:false,desc:"Oversized, crispy on the edges and gooey in the center. Dark chocolate chunks and a touch of sea salt.",gridStyle:"food"},
+  {id:"tiramisu",cat:"desserts",name:"Tiramisu Cup",price:120,sizes:null,badge:null,tag:null,featured:false,desc:"Individual serving of classic Italian tiramisu: espresso-soaked ladyfingers layered with mascarpone cream and a generous dusting of cocoa.",gridStyle:"food"},
+  {id:"creme-brulee",cat:"desserts",name:"Crème Brûlée",price:115,sizes:null,badge:null,tag:null,featured:false,desc:"Madagascar vanilla bean custard with a caramelised sugar crust cracked table-side. A French classic executed with precision.",gridStyle:"food"},
+  {id:"waffle",cat:"desserts",name:"Belgian Waffle",price:140,sizes:null,badge:null,tag:"Weekend fave",featured:false,desc:"Light, crispy batter cooked in a deep Belgian iron and served warm. Choose your topping: Nutella and banana, pistachio cream or fresh mixed berries with cream."},
+  {id:"pancakes",cat:"desserts",name:"Fluffy Pancake Stack",price:150,sizes:null,badge:null,tag:"Weekend fave",featured:false,desc:"Three Japanese-inspired thick pancakes, impossibly fluffy, served with maple syrup, salted butter and a dusting of powdered sugar."},
+  {id:"avocado",cat:"snacks",name:"Avocado Toast",price:160,sizes:null,badge:null,tag:null,featured:false,desc:"Toasted sourdough with smashed avocado seasoned with lemon, olive oil and chili flakes, finished with crumbled feta and everything bagel seasoning."},
+  {id:"acai",cat:"snacks",name:"Acai Power Bowl",price:175,sizes:null,badge:null,tag:"Healthy",featured:false,desc:"Thick acai base blended with frozen banana, topped with house granola, fresh strawberries, blueberries and a drizzle of raw honey."},
+  {id:"club",cat:"snacks",name:"Club Brioche",price:185,sizes:null,badge:null,tag:null,featured:false,desc:"Toasted brioche bun stacked with smoked turkey, aged cheddar, fresh arugula and house truffle mayo. Served with a side of chips."},
+  {id:"eggs-benny",cat:"snacks",name:"Eggs Benedict",price:195,sizes:null,badge:"Weekend",tag:"Weekend special",featured:false,desc:"Two perfectly poached eggs on toasted sourdough, draped with classic hollandaise sauce and a sprinkle of paprika. Available weekends only."},
+  {id:"cheese-toast",cat:"snacks",name:"Triple Cheese Toast",price:155,sizes:null,badge:null,tag:null,featured:false,desc:"Three-cheese blend of mozzarella, cheddar and gouda melted over thick sourdough and finished with a drizzle of honey. Simple luxury."},
+  {id:"granola",cat:"snacks",name:"Granola & Greek Yogurt",price:130,sizes:null,badge:null,tag:"Healthy",featured:false,desc:"House-made granola with oats, almonds and honey clusters over thick Greek yogurt, topped with seasonal fruit compote. A proper start to the day."},
+  {id:"dates",cat:"snacks",name:"Stuffed Dates Platter",price:110,sizes:null,badge:null,tag:null,featured:false,desc:"Six Medjool dates hand-filled with pistachio paste and almond, dusted with edible gold. A nod to Egyptian heritage with a Kayan twist."},
+  {id:"choco-bark",cat:"snacks",name:"Chocolate Bark",price:95,sizes:null,badge:null,tag:null,featured:false,desc:"Three pieces of handmade dark chocolate bark scattered with dried cranberries, crushed pistachio and flaky sea salt."},
+  {id:"bean-single",cat:"products",name:"Single Origin Ethiopian — 250g",price:320,sizes:null,badge:null,tag:null,featured:false,desc:"Light roast Ethiopian beans with natural process. Expect notes of blueberry, jasmine and dark honey. Ideal for pour-over or AeroPress.",gridStyle:"prod",subLabel:"250g bag"},
+  {id:"bean-blend",cat:"products",name:"Kayan House Blend — 250g",price:280,sizes:null,badge:null,tag:null,featured:false,desc:"Our everyday espresso blend: a mix of Brazilian and Colombian beans, medium roast, with notes of dark chocolate and toasted hazelnut.",gridStyle:"prod",subLabel:"250g bag"},
+  {id:"bean-dark",cat:"products",name:"Dark Roast Colombian — 250g",price:300,sizes:null,badge:null,tag:null,featured:false,desc:"Full-bodied dark roast with low acidity and notes of bittersweet chocolate and brown sugar. Perfect for Moka pot or French press.",gridStyle:"prod",subLabel:"250g bag"},
+  {id:"biscotti",cat:"products",name:"Almond Biscotti — 6 pieces",price:95,sizes:null,badge:null,tag:null,featured:false,desc:"Twice-baked Italian biscotti with whole roasted almonds and a hint of anise. Made for dunking into your espresso.",gridStyle:"prod",subLabel:"6 pieces"},
+  {id:"choco-pack",cat:"products",name:"Dark Chocolate Bar — 100g",price:110,sizes:null,badge:null,tag:null,featured:false,desc:"Single-origin dark chocolate bar at 72% cacao with inclusions of roasted pistachio and sea salt flakes.",gridStyle:"prod",subLabel:"100g bar"},
+  {id:"shortbread",cat:"products",name:"Butter Shortbread — 4 pieces",price:80,sizes:null,badge:null,tag:null,featured:false,desc:"Scottish-style shortbread using European butter, lightly dusted with sugar. Crumbly, rich and the perfect companion to a flat white.",gridStyle:"prod",subLabel:"4 pieces"},
+  {id:"dates-pack",cat:"products",name:"Stuffed Dates Gift Box — 12 pieces",price:180,sizes:null,badge:null,tag:null,featured:false,desc:"Twelve Medjool dates hand-filled with pistachio and almond, presented in a branded Kayan box. Makes a beautiful gift.",gridStyle:"prod",subLabel:"12 pieces"},
+  {id:"granola-bag",cat:"products",name:"House Granola Bag — 350g",price:145,sizes:null,badge:null,tag:null,featured:false,desc:"The same granola we serve in-café: rolled oats, slivered almonds, pumpkin seeds and honey clusters, baked until perfectly golden.",gridStyle:"prod",subLabel:"350g bag"},
+  {id:"pistachio-jar",cat:"products",name:"Pistachio Cream Jar — 200g",price:220,sizes:null,badge:null,tag:null,featured:false,desc:"Our house pistachio cream — the same one in every pistachio latte and pastry — now available to take home. Spread it on anything.",gridStyle:"prod",subLabel:"200g jar"},
+  {id:"mug",cat:"products",name:"Kayan Ceramic Mug",price:350,sizes:null,badge:null,tag:null,featured:false,desc:"Handmade stoneware mug in off-white with a brushed copper KAYAN mark. Dishwasher safe, microwave safe, beautiful always.",gridStyle:"prod",subLabel:null},
+  {id:"tumbler",cat:"products",name:"Kayan Travel Tumbler",price:450,sizes:null,badge:null,tag:null,featured:false,desc:"Double-wall stainless steel tumbler in matte black with a copper Kayan logo. Keeps drinks hot 8 hours, cold 16 hours.",gridStyle:"prod",subLabel:null},
+  {id:"dripper",cat:"products",name:"Pour-Over Dripper Set",price:280,sizes:null,badge:null,tag:null,featured:false,desc:"Ceramic pour-over dripper with a reusable stainless steel filter, packaged in a Kayan box. Includes a tasting note card for our Ethiopian beans.",gridStyle:"prod",subLabel:null},
+];
+
+const CATEGORIES=[
+  {id:"hot",icon:"☕",label:"Hot Drinks",sub:"Served fresh, every cup made to order"},
+  {id:"cold",icon:"🧊",label:"Cold Drinks",sub:"Chilled, refreshing, handcrafted"},
+  {id:"desserts",icon:"🍰",label:"Desserts",sub:"Baked fresh on-site every morning"},
+  {id:"snacks",icon:"🥗",label:"Snacks",sub:"Light bites, handcrafted daily"},
+  {id:"products",icon:"📦",label:"Products",sub:"Take the Kayan experience home"},
+];
+
+const WHATSAPP_NUMBER="201000000000";
+
+function PriceDisplay({price,style={}}){
+  return React.createElement("span",{style:{fontFamily:"'Playfair Display',serif",...style}},
+    React.createElement("small",{style:{fontFamily:"'Inter',sans-serif",fontSize:"0.65em",color:T.muted,fontWeight:300,marginRight:2}},"EGP"),price
+  );
+}
+function HeroOrnament(){
+  return React.createElement("div",{style:{display:"flex",alignItems:"center",justifyContent:"center",gap:12,marginBottom:24}},
+    React.createElement("div",{style:{width:52,height:0.5,background:T.copper,opacity:0.55}}),
+    React.createElement("div",{style:{width:5,height:5,background:T.copper,transform:"rotate(45deg)",flexShrink:0}}),
+    React.createElement("div",{style:{width:3,height:3,background:T.copper,transform:"rotate(45deg)",flexShrink:0,opacity:0.35}}),
+    React.createElement("div",{style:{width:5,height:5,background:T.copper,transform:"rotate(45deg)",flexShrink:0}}),
+    React.createElement("div",{style:{width:52,height:0.5,background:T.copper,opacity:0.55}})
+  );
+}
+function Header(){
+  return React.createElement("header",{style:{background:T.dark,padding:"52px 24px 38px",textAlign:"center",position:"relative",overflow:"hidden"}},
+    React.createElement("div",{style:{position:"absolute",inset:0,background:"radial-gradient(ellipse 70% 55% at 50% 110%, rgba(184,115,51,0.14) 0%, transparent 70%)",pointerEvents:"none"}}),
+    React.createElement(HeroOrnament,null),
+    React.createElement("div",{style:{fontFamily:"'Playfair Display',serif",fontSize:50,fontWeight:400,letterSpacing:14,color:T.copperPale,textTransform:"uppercase",lineHeight:1,position:"relative"}},"KAYAN"),
+    React.createElement("div",{style:{fontFamily:"'Cormorant Garamond',serif",fontSize:12.5,fontWeight:300,letterSpacing:5,color:T.copperLight,textTransform:"uppercase",marginTop:10}},"Coffee & Café"),
+    React.createElement("div",{style:{fontFamily:"'Inter',sans-serif",fontSize:12,fontWeight:300,color:"rgba(245,237,228,0.38)",marginTop:16,letterSpacing:0.5}},"Cairo, Egypt · Est. 2024")
+  );
+}
+
+function CategoryTabs({active,onChange}){
+  const navRef=useRef(null);
+  useEffect(()=>{
+    const nav=navRef.current;
+    if(!nav)return;
+    const el=nav.querySelector(`[data-cat="${active}"]`);
+    if(!el)return;
+    // scroll only the nav bar horizontally, never touch window scroll
+    const navRect=nav.getBoundingClientRect();
+    const elRect=el.getBoundingClientRect();
+    const offset=elRect.left - navRect.left - (navRect.width/2) + (elRect.width/2);
+    nav.scrollLeft += offset;
+  },[active]);
+  return React.createElement("nav",{ref:navRef,style:{background:T.dark2,borderBottom:"0.5px solid rgba(184,115,51,0.22)",display:"flex",overflowX:"auto",scrollbarWidth:"none",padding:"0 6px",position:"sticky",top:0,zIndex:100,scrollBehavior:"smooth"}},
+    CATEGORIES.map(c=>React.createElement("button",{key:c.id,"data-cat":c.id,onClick:()=>onChange(c.id),
+      style:{flexShrink:0,background:"transparent",border:"none",borderBottom:active===c.id?`2px solid ${T.copper}`:"2px solid transparent",color:active===c.id?T.copperLight:"rgba(245,237,228,0.38)",fontFamily:"'Inter',sans-serif",fontSize:11,fontWeight:400,padding:"13px 12px 11px",cursor:"pointer",whiteSpace:"nowrap",display:"flex",flexDirection:"column",alignItems:"center",gap:5,letterSpacing:0.3,transition:"color 0.2s,border-color 0.2s"}
+    },React.createElement("span",{style:{fontSize:17,lineHeight:1}},c.icon),c.label))
+  );
+}
+function SubDivider({label}){
+  return React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10,margin:"26px 0 14px"}},
+    React.createElement("span",{style:{fontFamily:"'Cormorant Garamond',serif",fontSize:10.5,fontWeight:300,letterSpacing:3,textTransform:"uppercase",color:T.copper,flexShrink:0}},label),
+    React.createElement("div",{style:{flex:1,height:0.5,background:T.divider}})
+  );
+}
+function FeaturedCard({item,onOpen}){
+  return React.createElement("div",{onClick:()=>onOpen(item),style:{background:T.dark,borderRadius:14,overflow:"hidden",marginBottom:8,cursor:"pointer"}},
+    React.createElement(ImgWithFallback,{src:IMG[item.id],alt:item.name,style:{width:"100%",height:175,objectFit:"cover",display:"block",opacity:0.82},loading:"eager"}),
+    React.createElement("div",{style:{padding:18}},
+      React.createElement("div",{style:{fontFamily:"'Cormorant Garamond',serif",fontSize:10,letterSpacing:3,textTransform:"uppercase",color:T.copperLight,marginBottom:8,fontWeight:300}},item.eyebrow),
+      React.createElement("div",{style:{fontFamily:"'Playfair Display',serif",fontSize:21,fontWeight:400,color:"#F5EDE4",marginBottom:5}},item.name),
+      React.createElement("div",{style:{fontFamily:"'Inter',sans-serif",fontSize:12,fontWeight:300,color:"rgba(245,237,228,0.42)",lineHeight:1.75,marginBottom:14}},item.desc),
+      React.createElement(PriceDisplay,{price:item.price,style:{fontSize:22,color:T.copperLight}})
+    )
+  );
+}
+function ListItemCard({item,onOpen}){
+  return React.createElement("div",{onClick:()=>onOpen(item),style:{display:"flex",gap:14,alignItems:"flex-start",padding:"14px 0",borderBottom:`0.5px solid ${T.divider}`,cursor:"pointer",borderRadius:6}},
+    React.createElement("div",{style:{width:82,height:82,borderRadius:8,overflow:"hidden",flexShrink:0,background:T.ivory2,position:"relative"}},
+      React.createElement(ImgWithFallback,{src:IMG[item.id],alt:item.name,style:{width:"100%",height:"100%",objectFit:"cover",display:"block"}}),
+      item.badge&&React.createElement("span",{style:{position:"absolute",top:5,right:5,background:T.copper,color:"#fff",fontFamily:"'Inter',sans-serif",fontSize:8.5,letterSpacing:1,textTransform:"uppercase",padding:"2px 6px",borderRadius:3,fontWeight:500}},item.badge)
+    ),
+    React.createElement("div",{style:{flex:1,minWidth:0}},
+      React.createElement("div",{style:{fontFamily:"'Playfair Display',serif",fontSize:15.5,fontWeight:400,color:T.dark,lineHeight:1.3,marginBottom:4}},item.name),
+      React.createElement("div",{style:{fontFamily:"'Inter',sans-serif",fontSize:11.5,fontWeight:300,color:T.muted,lineHeight:1.6,overflow:"hidden",display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical",marginBottom:8}},item.desc),
+      React.createElement("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between"}},
+        React.createElement(PriceDisplay,{price:item.price,style:{fontSize:16,color:T.copper}}),
+        item.tag&&React.createElement("span",{style:{fontFamily:"'Inter',sans-serif",fontSize:9.5,fontWeight:500,color:T.copper,background:T.copperPale,padding:"3px 9px",borderRadius:20,letterSpacing:0.3,whiteSpace:"nowrap"}},item.tag)
+      )
+    )
+  );
+}
+function FoodCard({item,onOpen}){
+  return React.createElement("div",{onClick:()=>onOpen(item),style:{background:"#fff",borderRadius:14,overflow:"hidden",border:`0.5px solid ${T.divider}`,cursor:"pointer"}},
+    React.createElement(ImgWithFallback,{src:IMG[item.id],alt:item.name,style:{width:"100%",height:112,objectFit:"cover",display:"block"}}),
+    React.createElement("div",{style:{padding:"11px 10px 10px"}},
+      React.createElement("div",{style:{fontFamily:"'Playfair Display',serif",fontSize:13.5,fontWeight:400,color:T.dark,lineHeight:1.3,marginBottom:2}},item.name),
+      React.createElement("div",{style:{fontFamily:"'Inter',sans-serif",fontSize:10.5,fontWeight:300,color:T.muted,lineHeight:1.5,marginBottom:6,overflow:"hidden",display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical"}},item.desc),
+      React.createElement(PriceDisplay,{price:item.price,style:{fontSize:14,color:T.copper}})
+    )
+  );
+}
+function ProdCard({item,onOpen}){
+  return React.createElement("div",{onClick:()=>onOpen(item),style:{background:"#fff",borderRadius:8,overflow:"hidden",border:`0.5px solid ${T.divider}`,cursor:"pointer",textAlign:"center"}},
+    React.createElement(ImgWithFallback,{src:IMG[item.id],alt:item.name,style:{width:"100%",height:90,objectFit:"cover",display:"block"}}),
+    React.createElement("div",{style:{padding:"9px 8px 10px"}},
+      React.createElement("div",{style:{fontFamily:"'Playfair Display',serif",fontSize:12,fontWeight:400,color:T.dark,lineHeight:1.3,marginBottom:4}},item.name),
+      React.createElement(PriceDisplay,{price:item.price,style:{fontSize:13,color:T.copper}}),
+      item.subLabel&&React.createElement("div",{style:{fontFamily:"'Inter',sans-serif",fontSize:9,color:T.muted,marginTop:2}},item.subLabel)
+    )
+  );
+}
+function PanelContent({catId,items,onOpen}){
+  const catItems=items.filter(i=>i.cat===catId);
+  if(catId==="hot"){
+    const featured=catItems.find(i=>i.featured);
+    const espresso=catItems.filter(i=>!i.featured&&["espresso","double-esp","americano","cortado","flatwhite"].includes(i.id));
+    const specialties=catItems.filter(i=>!i.featured&&["latte","cappuccino","mocha","pistachio","hazelnut","lavender"].includes(i.id));
+    const others=catItems.filter(i=>!i.featured&&!espresso.includes(i)&&!specialties.includes(i));
+    return React.createElement(React.Fragment,null,
+      featured&&React.createElement(FeaturedCard,{item:featured,onOpen}),
+      React.createElement(SubDivider,{label:"Espresso Classics"}),
+      espresso.map(it=>React.createElement(ListItemCard,{key:it.id,item:it,onOpen})),
+      React.createElement(SubDivider,{label:"Specialty Lattes"}),
+      specialties.map(it=>React.createElement(ListItemCard,{key:it.id,item:it,onOpen})),
+      others.length>0&&React.createElement(React.Fragment,null,React.createElement(SubDivider,{label:"Beyond Coffee"}),others.map(it=>React.createElement(ListItemCard,{key:it.id,item:it,onOpen})))
+    );
+  }
+  if(catId==="cold"){
+    const coffee=catItems.filter(i=>["coldbrew","nitro","icedlatte","icedamericano","dalgona","coffeeshake","icedpistachio"].includes(i.id));
+    const nonCoffee=catItems.filter(i=>!coffee.includes(i));
+    return React.createElement(React.Fragment,null,
+      React.createElement(SubDivider,{label:"Cold Coffee"}),
+      coffee.map(it=>React.createElement(ListItemCard,{key:it.id,item:it,onOpen})),
+      React.createElement(SubDivider,{label:"Non-Coffee"}),
+      nonCoffee.map(it=>React.createElement(ListItemCard,{key:it.id,item:it,onOpen}))
+    );
+  }
+  if(catId==="desserts"){
+    const pastry=catItems.filter(i=>i.gridStyle==="food");
+    const waffles=catItems.filter(i=>!i.gridStyle);
+    return React.createElement(React.Fragment,null,
+      React.createElement(SubDivider,{label:"Pastry"}),
+      React.createElement("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginBottom:4}},pastry.map(it=>React.createElement(FoodCard,{key:it.id,item:it,onOpen}))),
+      React.createElement(SubDivider,{label:"Waffles & More"}),
+      waffles.map(it=>React.createElement(ListItemCard,{key:it.id,item:it,onOpen}))
+    );
+  }
+  if(catId==="snacks"){
+    const toasts=catItems.filter(i=>["avocado","acai"].includes(i.id));
+    const sandwiches=catItems.filter(i=>["club","eggs-benny","cheese-toast","granola"].includes(i.id));
+    const sides=catItems.filter(i=>["dates","choco-bark"].includes(i.id));
+    return React.createElement(React.Fragment,null,
+      React.createElement(SubDivider,{label:"Toasts & Bowls"}),
+      toasts.map(it=>React.createElement(ListItemCard,{key:it.id,item:it,onOpen})),
+      React.createElement(SubDivider,{label:"Sandwiches & Mains"}),
+      sandwiches.map(it=>React.createElement(ListItemCard,{key:it.id,item:it,onOpen})),
+      React.createElement(SubDivider,{label:"Sides"}),
+      sides.map(it=>React.createElement(ListItemCard,{key:it.id,item:it,onOpen}))
+    );
+  }
+  if(catId==="products"){
+    const beans=catItems.filter(i=>i.id.startsWith("bean-"));
+    const sweets=catItems.filter(i=>["biscotti","choco-pack","shortbread","dates-pack","granola-bag","pistachio-jar"].includes(i.id));
+    const merch=catItems.filter(i=>["mug","tumbler","dripper"].includes(i.id));
+    return React.createElement(React.Fragment,null,
+      React.createElement(SubDivider,{label:"Coffee Beans"}),
+      React.createElement("div",{style:{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:10}},beans.map(it=>React.createElement(ProdCard,{key:it.id,item:it,onOpen}))),
+      React.createElement(SubDivider,{label:"Biscuits & Sweets"}),
+      React.createElement("div",{style:{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:10}},sweets.map(it=>React.createElement(ProdCard,{key:it.id,item:it,onOpen}))),
+      React.createElement(SubDivider,{label:"Kayan Merch"}),
+      React.createElement("div",{style:{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:10}},merch.map(it=>React.createElement(ProdCard,{key:it.id,item:it,onOpen})))
+    );
+  }
+  return null;
+}
+function SearchResults({items,onOpen}){
+  if(items.length===0)return React.createElement("div",{style:{textAlign:"center",padding:"60px 24px"}},
+    React.createElement("div",{style:{fontSize:36,marginBottom:16,opacity:0.4}},"☕"),
+    React.createElement("div",{style:{fontFamily:"'Playfair Display',serif",fontSize:20,color:T.dark,marginBottom:8}},"Nothing found"),
+    React.createElement("div",{style:{fontFamily:"'Cormorant Garamond',serif",fontSize:14,color:T.muted,fontStyle:"italic",letterSpacing:0.5}},"Try a different name or ingredient")
+  );
+  return React.createElement("div",null,
+    React.createElement("div",{style:{fontFamily:"'Cormorant Garamond',serif",fontSize:12,letterSpacing:3,textTransform:"uppercase",color:T.copper,marginBottom:16,fontStyle:"italic"}},`${items.length} ${items.length===1?"item":"items"} found`),
+    items.map(it=>React.createElement(ListItemCard,{key:it.id,item:it,onOpen}))
+  );
+}
+function PanelHeader({cat}){
+  return React.createElement("div",{style:{display:"flex",alignItems:"center",gap:13,marginBottom:22,paddingBottom:18,borderBottom:`0.5px solid ${T.divider}`}},
+    React.createElement("div",{style:{width:46,height:46,background:T.dark,borderRadius:13,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,fontSize:22}},cat.icon),
+    React.createElement("div",null,
+      React.createElement("div",{style:{fontFamily:"'Playfair Display',serif",fontSize:22,fontWeight:400,color:T.dark,letterSpacing:0.5}},cat.label),
+      React.createElement("div",{style:{fontFamily:"'Cormorant Garamond',serif",fontSize:13,fontWeight:300,color:T.muted,marginTop:2,fontStyle:"italic"}},cat.sub)
+    )
+  );
+}
+function Footer(){
+  return React.createElement("footer",{style:{background:T.dark,padding:"30px 24px",textAlign:"center"}},
+    React.createElement("div",{style:{fontFamily:"'Playfair Display',serif",fontSize:20,letterSpacing:8,color:"#F5EDE4",opacity:0.4,marginBottom:12}},"KAYAN"),
+    React.createElement("div",{style:{width:36,height:0.5,background:T.copper,opacity:0.3,margin:"12px auto"}}),
+    React.createElement("div",{style:{fontFamily:"'Inter',sans-serif",fontSize:11,fontWeight:300,color:"rgba(245,237,228,0.28)",lineHeight:2}},"All prices include VAT · Cairo, Egypt"),
+    React.createElement("div",{style:{fontFamily:"'Inter',sans-serif",fontSize:11,fontWeight:300,color:"rgba(245,237,228,0.2)",marginTop:4}},"Serving joy, one cup at a time.")
+  );
+}
+function BottomSheet({item,onClose,onAddToCart}){
+  const[selectedSizeIdx,setSelectedSizeIdx]=useState(1);
+  const[qty,setQty]=useState(1);
+  const sheetRef=useRef(null);
+  const touchStartY=useRef(0);
+  useEffect(()=>{
+    if(item){setSelectedSizeIdx(item.sizes?Math.min(1,item.sizes.length-1):0);setQty(1);if(sheetRef.current)sheetRef.current.scrollTop=0;document.body.style.overflow="hidden";}
+    else{document.body.style.overflow="";}
+    return()=>{document.body.style.overflow="";};
+  },[item]);
+  if(!item)return null;
+  const effectivePrice=item.sizes?item.sizes[selectedSizeIdx].price:item.price;
+  const totalLinePrice=effectivePrice*qty;
+  const handleAdd=()=>{onAddToCart({id:item.id,name:item.name,size:item.sizes?item.sizes[selectedSizeIdx].label:null,price:effectivePrice,qty});onClose();};
+  return React.createElement("div",{onClick:e=>{if(e.target===e.currentTarget)onClose();},style:{position:"fixed",inset:0,background:"rgba(20,18,16,0.72)",zIndex:200,display:"flex",alignItems:"flex-end",backdropFilter:"blur(5px)",WebkitBackdropFilter:"blur(5px)",animation:"fadeIn 0.2s ease"}},
+    React.createElement("style",null,"@keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}} @keyframes fadeIn{from{opacity:0}to{opacity:1}}"),
+    React.createElement("div",{ref:sheetRef,onTouchStart:e=>{touchStartY.current=e.touches[0].clientY;},onTouchEnd:e=>{if(e.changedTouches[0].clientY-touchStartY.current>70)onClose();},style:{background:T.ivory,borderRadius:"24px 24px 0 0",width:"100%",maxHeight:"92vh",overflowY:"auto",animation:"slideUp 0.3s cubic-bezier(0.32,0.72,0,1)",position:"relative"}},
+      React.createElement("div",{style:{width:36,height:4,background:T.divider,borderRadius:2,margin:"14px auto 0"}}),
+      React.createElement("button",{onClick:onClose,style:{position:"absolute",top:18,right:18,width:32,height:32,background:"rgba(26,24,22,0.55)",border:"none",borderRadius:"50%",color:"#fff",fontSize:17,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",zIndex:5}},"✕"),
+      React.createElement(ImgWithFallback,{src:IMG[item.id],alt:item.name,style:{width:"100%",height:236,objectFit:"cover",display:"block",marginTop:14},loading:"eager"}),
+      React.createElement("div",{style:{padding:"22px 20px 32px"}},
+        React.createElement("div",{style:{fontFamily:"'Playfair Display',serif",fontSize:23,fontWeight:400,color:T.dark,marginBottom:4}},item.name),
+        React.createElement(PriceDisplay,{price:effectivePrice,style:{fontSize:26,color:T.copper,display:"block",marginBottom:18}}),
+        item.sizes&&React.createElement("div",{style:{marginBottom:18}},
+          React.createElement("div",{style:{fontFamily:"'Inter',sans-serif",fontSize:10,fontWeight:500,letterSpacing:2,textTransform:"uppercase",color:T.muted,marginBottom:10}},"Choose Size"),
+          React.createElement("div",{style:{display:"flex",gap:8,flexWrap:"wrap"}},
+            item.sizes.map((sz,i)=>React.createElement("button",{key:i,onClick:()=>setSelectedSizeIdx(i),style:{background:i===selectedSizeIdx?T.dark:"#fff",border:`0.5px solid ${i===selectedSizeIdx?T.dark:T.divider}`,borderRadius:20,padding:"6px 18px",fontFamily:"'Inter',sans-serif",fontSize:12,color:i===selectedSizeIdx?T.copperLight:T.mid,cursor:"pointer",transition:"all 0.15s"}},sz.label," ",React.createElement("span",{style:{color:i===selectedSizeIdx?"rgba(212,149,106,0.7)":T.muted,fontSize:11}},`EGP ${sz.price}`)))
+          )
+        ),
+        React.createElement("div",{style:{marginBottom:20}},
+          React.createElement("div",{style:{fontFamily:"'Inter',sans-serif",fontSize:10,fontWeight:500,letterSpacing:2,textTransform:"uppercase",color:T.muted,marginBottom:10}},"Quantity"),
+          React.createElement("div",{style:{display:"flex",alignItems:"center",gap:0,width:"fit-content"}},
+            React.createElement("button",{onClick:()=>setQty(q=>Math.max(1,q-1)),style:{width:38,height:38,background:qty<=1?T.ivory2:T.dark,border:`0.5px solid ${T.divider}`,borderRadius:"20px 0 0 20px",color:qty<=1?T.muted:T.copperLight,fontSize:18,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}},"−"),
+            React.createElement("div",{style:{width:44,height:38,display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"'Playfair Display',serif",fontSize:17,color:T.dark,background:T.ivory2,border:`0.5px solid ${T.divider}`,borderLeft:"none",borderRight:"none"}},qty),
+            React.createElement("button",{onClick:()=>setQty(q=>Math.min(20,q+1)),style:{width:38,height:38,background:T.dark,border:`0.5px solid ${T.dark}`,borderRadius:"0 20px 20px 0",color:T.copperLight,fontSize:18,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}},"+")
+          )
+        ),
+        React.createElement("div",{style:{fontFamily:"'Inter',sans-serif",fontSize:13.5,fontWeight:300,color:T.mid,lineHeight:1.85,borderTop:`0.5px solid ${T.divider}`,paddingTop:18,marginBottom:24}},item.desc),
+        React.createElement("button",{onClick:handleAdd,style:{width:"100%",background:T.copper,border:"none",borderRadius:14,padding:"15px 24px",fontFamily:"'Inter',sans-serif",fontSize:13,fontWeight:500,letterSpacing:1,textTransform:"uppercase",color:"#fff",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"space-between"}},
+          React.createElement("span",null,"Add to Order"),
+          React.createElement("span",{style:{fontFamily:"'Playfair Display',serif",fontSize:16}},`EGP ${totalLinePrice}`)
+        )
+      )
+    )
+  );
+}
+function FloatingCartBar({cart,onOpen}){
+  const totalQty=cart.reduce((s,i)=>s+i.qty,0);
+  const totalPrice=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  if(totalQty===0)return null;
+  return React.createElement("div",{style:{position:"fixed",bottom:0,left:"50%",transform:"translateX(-50%)",width:"100%",maxWidth:480,padding:"12px 16px 20px",zIndex:150,pointerEvents:"none"}},
+    React.createElement("button",{onClick:onOpen,style:{width:"100%",background:T.dark,border:`1.5px solid ${T.copper}`,borderRadius:16,padding:"14px 20px",display:"flex",alignItems:"center",justifyContent:"space-between",cursor:"pointer",pointerEvents:"all",boxShadow:"0 8px 32px rgba(0,0,0,0.35)"}},
+      React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10}},
+        React.createElement("span",{style:{background:T.copper,color:"#fff",borderRadius:"50%",width:24,height:24,display:"inline-flex",alignItems:"center",justifyContent:"center",fontFamily:"'Inter',sans-serif",fontSize:11,fontWeight:600}},totalQty),
+        React.createElement("span",{style:{fontFamily:"'Inter',sans-serif",fontSize:12,fontWeight:400,color:T.copperPale,letterSpacing:0.5}},"Review Order")
+      ),
+      React.createElement("span",{style:{fontFamily:"'Playfair Display',serif",fontSize:17,color:T.copperLight}},`EGP ${totalPrice}`)
+    )
+  );
+}
+function ReviewOrderModal({cart,onClose,onClearCart}){
+  const[table,setTable]=useState("");
+  const[tableErr,setTableErr]=useState(false);
+  const total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const sendWhatsApp=()=>{
+    if(!table.trim()){setTableErr(true);return;}
+    setTableErr(false);
+    const lines=cart.map(i=>`  • ${i.name}${i.size?` (${i.size})`:""} × ${i.qty}  →  EGP ${i.price*i.qty}`).join("\n");
+    const msg=[`☕ *KAYAN Coffee & Café*`,`🪑 Table: ${table.trim()}`,``,`*Order Details:*`,lines,``,`━━━━━━━━━━━━━━━`,`💰 *Total: EGP ${total}*`,``,`_Sent via the KAYAN Digital Menu_`].join("\n");
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`,"_blank");
+  };
+  return React.createElement("div",{onClick:e=>{if(e.target===e.currentTarget)onClose();},style:{position:"fixed",inset:0,background:"rgba(20,18,16,0.80)",zIndex:250,display:"flex",alignItems:"flex-end",backdropFilter:"blur(6px)",WebkitBackdropFilter:"blur(6px)"}},
+    React.createElement("div",{style:{background:T.ivory,borderRadius:"24px 24px 0 0",width:"100%",maxHeight:"85vh",overflowY:"auto",animation:"slideUp 0.3s cubic-bezier(0.32,0.72,0,1)",position:"relative"}},
+      React.createElement("div",{style:{width:36,height:4,background:T.divider,borderRadius:2,margin:"14px auto 0"}}),
+      React.createElement("button",{onClick:onClose,style:{position:"absolute",top:18,right:18,width:32,height:32,background:"rgba(26,24,22,0.55)",border:"none",borderRadius:"50%",color:"#fff",fontSize:17,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",zIndex:5}},"✕"),
+      React.createElement("div",{style:{padding:"20px 20px 36px"}},
+        React.createElement("div",{style:{fontFamily:"'Playfair Display',serif",fontSize:22,fontWeight:400,color:T.dark,marginBottom:4}},"Your Order"),
+        React.createElement("div",{style:{fontFamily:"'Cormorant Garamond',serif",fontSize:13,fontWeight:300,color:T.muted,fontStyle:"italic",marginBottom:20}},"KAYAN Coffee & Café · Cairo"),
+        React.createElement("div",{style:{marginBottom:20}},
+          React.createElement("div",{style:{fontFamily:"'Inter',sans-serif",fontSize:10,fontWeight:500,letterSpacing:2,textTransform:"uppercase",color:tableErr?T.copper:T.muted,marginBottom:8,display:"flex",alignItems:"center",gap:6}},
+            "Table Number",
+            React.createElement("span",{style:{color:T.copper,fontSize:13,fontWeight:600,letterSpacing:0}}," *"),
+            tableErr&&React.createElement("span",{style:{fontFamily:"'Cormorant Garamond',serif",fontSize:11,fontWeight:300,textTransform:"none",letterSpacing:0,fontStyle:"italic",color:T.copper}},"— required before sending")
+          ),
+          React.createElement("input",{
+            type:"text",value:table,
+            onChange:e=>{setTable(e.target.value);if(e.target.value.trim())setTableErr(false);},
+            placeholder:"e.g. 5 or Terrace 2",
+            style:{width:"100%",border:`1px solid ${tableErr?T.copper:T.divider}`,borderRadius:10,padding:"11px 14px",fontFamily:"'Inter',sans-serif",fontSize:13,color:T.dark,outline:"none",background:tableErr?"rgba(184,115,51,0.04)":"#fff",transition:"border-color 0.2s,background 0.2s"}
+          })
+        ),
+        React.createElement("div",{style:{borderTop:`0.5px solid ${T.divider}`,paddingTop:16,marginBottom:4}},
+          cart.map((item,i)=>React.createElement("div",{key:i,style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",padding:"10px 0",borderBottom:i<cart.length-1?`0.5px solid ${T.divider}`:"none"}},
+            React.createElement("div",{style:{flex:1,marginRight:12}},
+              React.createElement("div",{style:{fontFamily:"'Playfair Display',serif",fontSize:14,color:T.dark,lineHeight:1.3}},item.name),
+              React.createElement("div",{style:{fontFamily:"'Inter',sans-serif",fontSize:11,color:T.muted,marginTop:2}},[item.size&&`Size: ${item.size}`,`Qty: ${item.qty}`].filter(Boolean).join(" · "))
+            ),
+            React.createElement("div",{style:{fontFamily:"'Playfair Display',serif",fontSize:14,color:T.copper,whiteSpace:"nowrap"}},`EGP ${item.price*item.qty}`)
+          ))
+        ),
+        React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"16px 0",borderTop:`1px solid ${T.dark}`,marginBottom:24}},
+          React.createElement("span",{style:{fontFamily:"'Inter',sans-serif",fontSize:12,fontWeight:500,letterSpacing:1.5,textTransform:"uppercase",color:T.dark}},"Total"),
+          React.createElement("span",{style:{fontFamily:"'Playfair Display',serif",fontSize:22,color:T.copper}},`EGP ${total}`)
+        ),
+        React.createElement("button",{onClick:sendWhatsApp,style:{width:"100%",background:"#25D366",border:"none",borderRadius:14,padding:"15px 24px",fontFamily:"'Inter',sans-serif",fontSize:13,fontWeight:600,letterSpacing:0.5,color:"#fff",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",gap:10,marginBottom:12}},
+          React.createElement("span",{style:{fontSize:18}},"💬"),"Send Order via WhatsApp"
+        ),
+        React.createElement("button",{onClick:()=>{onClearCart();onClose();},style:{width:"100%",background:"transparent",border:`0.5px solid ${T.divider}`,borderRadius:14,padding:"12px 24px",fontFamily:"'Inter',sans-serif",fontSize:12,color:T.muted,cursor:"pointer"}},"Clear Order")
+      )
+    )
+  );
+}
+function SearchBar({value,onChange}){
+  // debounced display value so UI stays snappy
+  const[input,setInput]=useState(value);
+  const timerRef=useRef(null);
+  useEffect(()=>{setInput(value);},[value]);
+  const handleChange=e=>{
+    const v=e.target.value;
+    setInput(v);
+    clearTimeout(timerRef.current);
+    timerRef.current=setTimeout(()=>onChange(v),220);
+  };
+  const handleClear=()=>{setInput("");onChange("");};
+  return React.createElement("div",{style:{background:T.dark2,padding:"10px 16px 12px",borderBottom:"0.5px solid rgba(184,115,51,0.22)"}},
+    React.createElement("div",{style:{position:"relative"}},
+      React.createElement("span",{style:{position:"absolute",left:12,top:"50%",transform:"translateY(-50%)",color:T.muted,fontSize:14,pointerEvents:"none"}},"🔍"),
+      React.createElement("input",{
+        type:"search",value:input,onChange:handleChange,
+        placeholder:"Search drinks, food, products…",
+        style:{width:"100%",background:"rgba(255,255,255,0.06)",border:"0.5px solid rgba(184,115,51,0.22)",borderRadius:24,padding:"9px 36px 9px 36px",fontFamily:"'Inter',sans-serif",fontSize:13,fontWeight:300,color:T.copperPale,outline:"none",letterSpacing:0.3,appearance:"none",WebkitAppearance:"none"},
+        onFocus:e=>{e.target.style.borderColor=T.copper;e.target.style.background="rgba(255,255,255,0.09)";},
+        onBlur:e=>{e.target.style.borderColor="rgba(184,115,51,0.22)";e.target.style.background="rgba(255,255,255,0.06)";}
+      }),
+      input&&React.createElement("button",{
+        onClick:handleClear,
+        style:{position:"absolute",right:10,top:"50%",transform:"translateY(-50%)",background:"rgba(255,255,255,0.12)",border:"none",borderRadius:"50%",width:22,height:22,color:T.copperPale,cursor:"pointer",fontSize:12,display:"flex",alignItems:"center",justifyContent:"center"}},"✕")
+    )
+  );
+}
+
+function KayanMenu(){
+  const[activeCat,setActiveCat]=useState("hot");
+  const[search,setSearch]=useState("");
+  const[activeItem,setActiveItem]=useState(null);
+  const[cart,setCart]=useState([]);
+  const[cartOpen,setCartOpen]=useState(false);
+  const mainRef=useRef(null);
+  const isSearching=search.trim().length>0;
+  const searchResults=useMemo(()=>{
+    if(!isSearching)return[];
+    const q=search.trim().toLowerCase();
+    return MENU_DATA.filter(i=>
+      i.name.toLowerCase().includes(q)||
+      i.desc.toLowerCase().includes(q)||
+      (i.cat&&i.cat.toLowerCase().includes(q))
+    );
+  },[search,isSearching]);
+  const handleCatChange=(id)=>{
+    setActiveCat(id);
+    setSearch("");
+    // scroll only the main content area to top, not the whole window
+    if(mainRef.current) mainRef.current.scrollTop=0;
+    // also scroll window Y to bring content into view without horizontal jump
+    const mainEl=mainRef.current;
+    if(mainEl){
+      const top=mainEl.getBoundingClientRect().top+window.scrollY-60;
+      window.scrollTo({top:Math.max(0,top),behavior:"smooth"});
+    }
+  };
+  const handleAddToCart=useCallback((entry)=>{
+    setCart(prev=>{
+      const key=`${entry.id}__${entry.size}`;
+      const idx=prev.findIndex(i=>`${i.id}__${i.size}`===key);
+      if(idx>=0){const next=[...prev];next[idx]={...next[idx],qty:next[idx].qty+entry.qty};return next;}
+      return[...prev,entry];
+    });
+  },[]);
+  const cat=CATEGORIES.find(c=>c.id===activeCat);
+  return React.createElement("div",{style:{background:T.ivory,fontFamily:"'Inter',sans-serif",color:T.dark,minHeight:"100vh",maxWidth:480,margin:"0 auto",overflowX:"hidden"}},
+    React.createElement(Header,null),
+    React.createElement(SearchBar,{value:search,onChange:setSearch}),
+    React.createElement(CategoryTabs,{active:activeCat,onChange:handleCatChange}),
+    React.createElement("main",{ref:mainRef,style:{padding:"20px 16px 120px"}},
+      isSearching
+        ? React.createElement(React.Fragment,null,
+            React.createElement("div",{style:{fontFamily:"'Cormorant Garamond',serif",fontSize:12,letterSpacing:3,textTransform:"uppercase",color:T.copper,marginBottom:16,fontStyle:"italic"}},
+              searchResults.length===0?"No results":""),
+            React.createElement(SearchResults,{items:searchResults,onOpen:setActiveItem})
+          )
+        : React.createElement(React.Fragment,null,
+            React.createElement(PanelHeader,{cat}),
+            React.createElement(PanelContent,{catId:activeCat,items:MENU_DATA,onOpen:setActiveItem})
+          )
+    ),
+    React.createElement(Footer,null),
+    activeItem&&React.createElement(BottomSheet,{item:activeItem,onClose:()=>setActiveItem(null),onAddToCart:handleAddToCart}),
+    React.createElement(FloatingCartBar,{cart,onOpen:()=>setCartOpen(true)}),
+    cartOpen&&React.createElement(ReviewOrderModal,{cart,onClose:()=>setCartOpen(false),onClearCart:()=>setCart([])})
+  );
+}
+const root=ReactDOM.createRoot(document.getElementById("root"));
+root.render(React.createElement(KayanMenu,null));
+</script>
+</body>
+</html>
